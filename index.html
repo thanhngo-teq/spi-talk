@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thế giới đang tiến về Software Factory, còn chúng ta đang làm gì?</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f6f5f1;--black:#141416;--blue:#254be0}
+body{margin:0;overflow:hidden;background:#111;font-family:"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{width:1440px;height:810px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--zoom,1));overflow:hidden;--fg:var(--black);--bg:var(--paper);--ink:var(--blue);--muted:#646466;--rule:#cbcbc6;color:var(--fg);background:var(--bg)}
+.dark{--bg:#131416;--fg:#fafaf6;--ink:#afc5ff;--muted:#b8b9be;--rule:#47484b}
+.blue{--bg:#1e43cb;--fg:#fff;--ink:#eef68d;--muted:#e4eaff;--rule:#819aea}
+header,footer{position:absolute;left:52px;right:52px;display:flex;align-items:center;z-index:2;gap:22px}
+header{top:0;height:65px;border-bottom:1px solid var(--rule)}
+footer{bottom:0;height:62px;font:18px Menlo,monospace}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:hover,a:hover{color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid #f36d34;outline-offset:4px}
+header button{font-size:20px;letter-spacing:-.02em}
+header .brand{font-weight:700;letter-spacing:-.04em;font-size:21px}
+nav{display:flex;gap:38px;margin:auto;height:100%}
+nav button{color:var(--muted);position:relative}
+nav button[aria-current=true]{color:var(--fg);font-weight:600}
+nav button[aria-current=true]:after{content:"";height:3px;background:var(--ink);position:absolute;inset:auto 0 -1px}
+#progress{position:absolute;left:0;top:0;height:4px;background:var(--ink);transition:width .25s}
+#source{margin-right:auto;color:var(--muted);font:18px/1.3 "Helvetica Neue",Arial,sans-serif;max-width:948px}
+#source a{text-underline-offset:4px}
+footer button{font:30px Arial}
+#dots{display:flex;gap:6px}
+#dots i{width:18px;height:4px;background:var(--rule)}
+#dots .on{background:var(--ink)}
+section{display:none;position:absolute;inset:65px 0 62px;background:var(--bg);color:var(--fg);padding:48px 68px 32px;flex-direction:column}
+section.active{display:flex;animation:enter .32s ease-out}
+@keyframes enter{from{opacity:.25;transform:translateY(9px)}to{opacity:1;transform:none}}
+h1,h2,h3,p,blockquote{margin:0;font-weight:500}
+h1,h2,h3{line-height:1.07;letter-spacing:-.055em}
+h1{font-size:119px;letter-spacing:-.075em;font-weight:600}
+h2{font-size:64px;max-width:1295px;text-wrap:balance}
+h3{font-size:39px}
+p,blockquote{font-size:30px;line-height:1.36;letter-spacing:-.022em}
+b{font-weight:600}
+strong,em{font-weight:500;font-style:normal;color:var(--ink)}
+small,.mono{font:20px/1.4 Menlo,monospace;letter-spacing:-.025em}
+small{color:var(--muted)}
+aside{display:none}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:36px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+.stack{display:grid;gap:24px}
+.big{font-size:48px;line-height:1.18;letter-spacing:-.044em}
+.hero{font-size:88px;letter-spacing:-.062em;line-height:1.08}
+.bottom{margin-top:auto}
+.rule{border-top:1px solid var(--rule);padding-top:22px}
+.row{display:grid;grid-template-columns:300px 1fr;align-items:baseline;gap:34px;padding:24px 0;border-top:1px solid var(--rule)}
+.row p{max-width:915px}
+[data-at]{transition:opacity .32s,transform .32s}
+.wait{visibility:hidden;opacity:0;transform:translateY(14px)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.cols>div{border-top:2px solid var(--fg);padding-top:22px}
+.cols h3{margin-bottom:22px}
+.cols p{font-size:28px}
+.route{display:grid;grid-template-columns:repeat(5,1fr);gap:28px;padding:40px 0 0}
+.route>div{position:relative;border-top:2px solid var(--fg);padding-top:24px}
+.route>div:not(:last-child):after{content:"→";position:absolute;right:-7px;top:-24px;font-size:33px}
+.route h3{font-size:33px;margin-bottom:16px}
+.route p{font-size:25px;line-height:1.32}
+.route small{display:block;margin-top:33px;font-size:18px}
+.route .mine{color:var(--ink);border-color:var(--ink)}
+.loop{border:2px solid var(--ink);border-top:0;width:60%;margin-left:20%;text-align:center;height:46px;color:var(--ink);position:relative}
+.loop:before{content:"↑";position:absolute;left:-12px;top:-17px;font-size:33px}
+.loop span{background:var(--bg);padding:0 20px;position:relative;top:25px;font-size:25px}
+.cover{justify-content:space-between;padding-top:69px}
+.cover h1{font-size:129px;line-height:1.03}
+.coverline{display:flex;justify-content:space-between;align-items:flex-end}
+.coverline p{max-width:840px;font-size:33px}
+.inked{color:var(--ink)}
+.intro{font-size:36px;max-width:1150px}
+.task{font-size:49px;line-height:1.2;max-width:1130px;padding-left:26px;border-left:5px solid var(--ink)}
+.tokenline{display:flex;gap:6px;align-items:stretch;height:72px}
+.tokenline span{display:grid;place-items:center;background:#dcddd9;font-size:23px;white-space:nowrap}
+.tokenline .scope{background:var(--ink);color:white}
+.tokenline .spare{background:repeating-linear-gradient(-45deg,#0000 0 6px,#0001 6px 8px);color:var(--muted)}
+.label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:13px}
+.label b{font-size:28px}
+.nest{border:1px solid var(--rule);padding:17px 23px 21px;margin-top:13px}
+.nest>div:first-child{display:flex;align-items:baseline;gap:28px;font-size:25px}
+.nest b{width:210px}
+.nest .nest{margin-top:15px}
+.nest{transition:background .2s,color .2s}.nest.focus{background:var(--blue);color:white;border-color:var(--blue)}
+.nest.focus .nest{background:var(--paper);color:var(--black)}
+.nest .nest:last-child{padding-bottom:17px}
+.loopmap{display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr;align-items:center;max-width:1250px;margin:0 auto;width:100%}
+.loopmap article{padding:25px 12px;border-block:1px solid var(--fg);text-align:center;min-height:142px;display:grid;align-content:center;gap:12px}
+.loopmap article p{font-size:25px}
+.loopmap i{font-size:40px;font-style:normal;text-align:center;color:var(--ink)}
+.loopmap .loop{grid-column:1/6;width:70%;margin:16px 15% 10px}
+.loopmap .key{background:var(--fg);color:var(--bg)}
+.note{font-size:25px;color:var(--muted)}
+.middle{justify-content:center;gap:40px}
+.metric{font-size:79px;letter-spacing:-.065em;line-height:1.04}
+.matrixwrap{grid-template-columns:1.15fr 1fr;align-items:center}
+#matrix{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;margin-bottom:17px}
+#matrix button{aspect-ratio:1;background:#d4d5d2}
+#matrix .related{background:var(--blue)}
+#matrix .chosen{background:#fa6839}
+#matrix button:hover{outline:2px solid #252525}
+#matrix .missing{background:#fa6839}
+#preset{font-size:62px;letter-spacing:-.055em}
+#another{justify-self:start;text-decoration:underline;text-underline-offset:7px;font-size:24px}
+.daily-draft{font-size:25px;border-left:4px solid var(--ink);padding-left:20px}section:has(.daily) .body{gap:18px}.daily{width:100%;border-collapse:collapse;text-align:left;font-size:26px;line-height:1.38}
+.daily td,.daily th{border-top:1px solid var(--rule);padding:20px 24px 20px 0;vertical-align:top}
+.daily th{font-size:21px;color:var(--muted);font-weight:500}
+.daily td:first-child{width:28%;font-weight:600}
+.daily td:nth-child(2){width:32%}
+.swap:not(.changed) [data-new],.swap.changed [data-old]{display:none}
+.swap.changed [data-new]{animation:enter .3s ease-out}
+.shortcut{display:flex;gap:18px;align-items:center;margin-bottom:20px}
+.shortcut span{padding:10px 0;border-bottom:2px solid var(--ink);font-size:28px}
+.shortcut i{color:var(--ink);font-style:normal;font-size:32px}
+#overlay{position:absolute;z-index:5;inset:64px 0 0;background:var(--paper);color:var(--black);padding:43px 66px;overflow:auto}
+#overlay[hidden]{display:none}
+#overlay p{margin:30px 0;max-width:1100px;line-height:1.55}
+#overlay .list{display:grid;grid-template-columns:1fr 1fr;gap:0 38px}
+#overlay button{text-align:left;font-size:22px;border-bottom:1px solid #aaa;padding:15px 0}
+#overlay button:hover{color:var(--blue)}
+#overlay small{color:#555}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@page{size:1440px 810px;margin:0}
+@media print{
+ body{background:white;overflow:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ main{position:static;transform:none;height:auto}
+ section,section.active{display:flex;position:relative;inset:auto;height:810px;width:1440px;padding:110px 68px 95px;break-after:page;animation:none}
+ section:last-of-type{break-after:auto}
+ section:after{content:attr(data-source);position:absolute;left:68px;bottom:30px;color:var(--muted);font-size:18px}
+ section:before{content:attr(data-print);position:absolute;top:34px;left:68px;font-size:20px;color:var(--muted)}
+ .wait{visibility:visible;opacity:1;transform:none}
+ .swap [data-old],header,footer,#overlay,#progress,#another{display:none!important}
+ .swap [data-new]{display:block!important;animation:none!important}
+}
+.opening h1{font-size:111px;line-height:1.05}
+.opening h1 em{display:block;margin-top:16px}
+.opening .coverline p{max-width:1040px}
+.storyline{display:grid;grid-template-columns:repeat(3,1fr);gap:46px}
+.storyline article{position:relative;border-top:2px solid currentColor;padding-top:24px}
+.storyline article:not(:last-child):before{content:'→';font-size:36px;position:absolute;top:-26px;right:-10px}
+.storyline h3{font-size:35px;margin-bottom:16px}
+.storyline p{font-size:27px}
+.diagramline{display:grid;grid-template-columns:300px 1fr 300px;align-items:center;gap:55px}
+.diagramline .node{padding:25px 10px;border-block:2px solid var(--fg);position:relative}
+.diagramline .node p{font-size:25px;margin-top:12px}
+.diagramline .node:first-child:after,.diagramline .node:last-child:before{position:absolute;top:35%;font-size:38px;color:var(--ink);content:'→'}
+.diagramline .node:first-child:after{right:-47px}
+.diagramline .node:last-child:before{left:-47px}
+.hub{background:var(--fg);color:var(--bg);padding:32px 30px;text-align:center;font-size:38px;letter-spacing:-.035em}
+.hub p{font-size:25px;margin-top:14px}
+.callout{font-size:36px;line-height:1.25;letter-spacing:-.035em}
+.subtext{font-size:25px;color:var(--muted)}
+#overlay button{padding:12px 0;font-size:21px}
+.stream{display:grid;grid-template-columns:242px 1fr;gap:28px}
+.stream p{font-size:28px}
+.stream b{font-size:27px;letter-spacing:-.02em}
+.streams{display:grid;gap:18px}
+.streams .stream{border-top:1px solid var(--rule);padding-top:17px}
+.demo-area{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.demo-area .task{font-size:38px;max-width:620px}
+.trace{position:relative;display:grid;gap:18px;padding:12px 0}
+.trace div{border-left:3px solid var(--ink);padding:4px 0 6px 28px}
+.trace h3{font-size:31px;letter-spacing:-.03em}
+.trace p{font-size:24px;margin:9px 0 0}
+.trace div:last-child{background:var(--fg);color:var(--bg);padding:20px 28px}
+.check{font:24px Menlo,monospace;letter-spacing:-.025em}
+@media print{.swap [data-new]{display:block!important}}
+</style></head><body>
+<main>
+<header><button class="brand" id="menu" title="Mục lục · M">DEV / FIJI</button><nav aria-label="Chương"></nav><button id="notes">Ghi chú</button><button id="fullscreen" aria-label="Toàn màn hình">⛶</button></header>
+<div id="progress"></div>
+<footer><div id="source"></div><div id="dots"></div><button id="back" aria-label="Trở lại">←</button><span id="counter"></span><button id="next" aria-label="Tiếp theo">→</button></footer>
+<div id="overlay" hidden></div>
+
+<section class="cover opening" data-source="Thanh · Chia sẻ cùng team">
+<small>GÓC NHÌN CỦA MỘT DEV BACKEND TRONG DỰ ÁN OUTSOURCE</small>
+<h1>Thế giới đang tiến về<br>Software Factory,<br><em>còn chúng ta đang làm gì?</em></h1>
+<div class="coverline"><p>Từ cách mình làm việc với AI mỗi sáng đến ba bài toán ở Fiji.</p></div>
+<aside>Nhìn vào những ví dụ Software Factory mà các công ty công nghệ đang chia sẻ, mình tự hỏi một dev như mình nên học phần nào. Có hôm việc mình cần AI giúp nhất lại xảy ra trước khi mở IDE. Mình muốn kể vì sao mình đổi cách làm Daily, rồi đem cùng cách nghĩ đó vào công việc của một dev backend.</aside></section>
+<section class="" data-source="Ví dụ triển khai · Stripe Engineering, Minions">
+<h2 class="">Software Factory nối những bước nào?</h2>
+<div class="body"><p class="intro">Trong một Software Factory, con người, agent và công cụ cùng đưa yêu cầu qua các bước có thể lặp lại và kiểm tra.</p>
+<div class="route">
+<div><h3>Nhận việc</h3><p>Chốt yêu cầu và điều kiện nghiệm thu.</p><small>PO · BrSE · Dev</small></div>
+<div><h3>Chuẩn bị</h3><p>Cấp đúng mã nguồn, dữ liệu và quyền.</p><small>Team · Platform</small></div>
+<div><h3>Thực hiện</h3><p>Agent sửa code trong môi trường riêng.</p><small>Agent · Dev</small></div>
+<div><h3>Kiểm tra</h3><p>Chạy test, đối chiếu yêu cầu và review.</p><small>CI · QA · Dev</small></div>
+<div><h3>Phát hành</h3><p>Duyệt release và theo dõi kết quả.</p><small>Người giữ quyền</small></div>
+</div>
+<div class="loop" data-at="1"><span>Phản hồi từ vận hành trở thành ca kiểm tra tiếp theo</span></div></div>
+<aside>Ở Stripe, Minions dùng môi trường dev cô lập, công cụ sẵn có và CI để chuẩn bị thay đổi cho người review. Sơ đồ này mở rộng ra toàn quy trình của một đội. Ví dụ, ticket khởi động một môi trường làm việc có sẵn quyền và ngữ cảnh. Agent thực hiện, CI kiểm tra và người có thẩm quyền duyệt. Khi test trượt, kết quả quay lại bước thực hiện. Khi có lỗi sau release, nhóm cập nhật tiêu chí cho lần sau. Để nối được như vậy cần hạ tầng và thỏa thuận giữa các bên. Nếu chỉ là một dev được giao một phần thì sao?</aside>
+</section>
+<section class="" data-source="Tham khảo · AI Software Factory của Đặng Quốc Phong">
+<h2 class="">Từ một prompt đến Software Factory</h2>
+<div class="body"><div class="nest" id="layers"><div><b>Factory</b> Nhiều quy trình dùng chung hạ tầng, quyền và cách đánh giá</div>
+<div class="nest"><div><b>Workflow</b> Chuẩn bị hồ sơ → chạy tới màn hình → Dev review</div>
+<div class="nest"><div><b>Harness</b> Chọn kịch bản, gọi trình duyệt, kiểm màn hình và dừng trước khi gửi</div>
+<div class="nest"><div><b>Context</b> Fiji · Nisho · 2027 · DEV · plan A1 · hồ sơ thử</div>
+<div class="nest"><div><b>Prompt</b> “Đưa tôi tới Step 2.”</div></div></div></div></div></div>
+<p class="note" id="layer-caption">Mỗi lớp bổ sung một điều kiện để agent đưa mình đến đúng trạng thái.</p></div>
+<aside>Đọc từ trong ra ngoài. Prompt là điều mình muốn. Context là thông tin cho model ở lượt đó. Harness là phần bao quanh model để quản lý ngữ cảnh và việc dùng tool. Một workflow nối các lượt này với bước kiểm tra của người. Sơ đồ này là bản đồ khái niệm, lát nữa mình sẽ mở ví dụ Step 2.</aside>
+</section>
+<section class="dark middle" data-source="Góc nhìn cá nhân · Điều kiện triển khai tùy từng tổ chức">
+<h2 class="hero">Liệu chúng ta đã có đủ điều kiện<br>để làm như vậy?</h2>
+<div class="body"><div class="split bottom"><div class="stack rule"><h3>Ở quy mô một tổ chức</h3><p>Đội nền tảng có thể đầu tư môi trường riêng cho agent, tích hợp các nguồn nội bộ và dùng chung hạ tầng kiểm thử.</p></div>
+<div class="stack rule" data-at="1"><h3><em>Ở vị trí một dev outsource</em></h3><p>Mình có ngân sách sử dụng AI, phần tài liệu được chia sẻ và quyền thao tác giới hạn trong dự án.</p></div></div></div>
+<aside>Nhìn từ bên ngoài, cảm giác các công ty lớn có vô hạn token và một kho context duy nhất. Mình dùng đó như một giả định. Lợi thế thực tế là họ có thể đầu tư để nối nhiều nguồn và chuẩn hóa môi trường. Còn mình có hai điều phải tự cân đối. Mình trả chi phí cho những gì model đọc, và có những thứ mình không thể cung cấp cho nó.</aside>
+</section>
+<section class="" data-source="Minh họa cách chọn ngữ cảnh · Các thanh không biểu diễn số token thực đo">
+<h2 class="">Token có hạn. Mình dùng vào việc gì?</h2>
+<div class="body"><div class="stack">
+<div><div class="label"><b>“JP đã chốt cách sửa chưa?”</b><small>Mỗi lượt lại dựng bối cảnh</small></div><div class="tokenline"><span style="width:36%">Lịch sử chat</span><span style="width:24%">Ticket và bình luận</span><span style="width:27%">Tài liệu dự án</span><span class="scope" style="width:13%">Trả lời</span></div></div>
+<div data-at="1"><div class="label"><b>Giữ liên kết, đọc thêm khi có lý do</b><small>Chọn dữ liệu theo câu hỏi</small></div><div class="tokenline"><span style="width:19%">Thread gốc</span><span style="width:17%">Thay đổi</span><span class="scope" style="width:13%">Trả lời</span><span class="spare" style="flex:1">Mở lại nguồn khi có mâu thuẫn</span></div></div></div>
+<p class="rule" data-at="1">Mình có thể giảm phần đọc lặp. Nhưng nếu lược mất câu “chỉ áp dụng cho DEV”, câu trả lời có thể sai cả môi trường.</p></div>
+<aside>Token là đơn vị đo phần model đọc và sinh ra. Khi nhờ nhiều agent cùng dựng lại lịch sử, lượng thông tin trùng có thể tăng. Mình lưu dấu vết nguồn, đọc thay đổi mới cùng thread gốc rồi mở thêm nếu cần. Độ dài hai dải chỉ minh họa. Phần chi phí còn phụ thuộc cache và cách tính của từng model. Bây giờ giả sử token miễn phí, những giới hạn nào vẫn còn?</aside>
+</section>
+<section class="dark" data-source="Góc nhìn cá nhân · Phạm vi ủy quyền thay đổi theo dự án">
+<h2 class="">Nếu ngày mai token miễn phí thì sao?</h2>
+<div class="body"><p class="big">AI có biết khách vừa chốt gì trong cuộc họp mình không dự? Mình có thể giao cho nó quyền release mà mình chưa có?</p>
+<div class="split">
+<div class="stack rule" data-at="1"><h3><em>Hạ tầng và quyền vận hành</em></h3><p>Repo, môi trường thử, dữ liệu, CI và quyền release có thể thuộc nhiều đội. Mình dùng được một phần, nhưng cần chủ hệ thống để nối các bước còn lại.</p></div>
+<div class="stack rule" data-at="2"><h3><em>Ngữ cảnh và quyền quyết định</em></h3><p>Yêu cầu mới có thể nằm trong cuộc họp phía khách. Dev thấy hai nhóm dùng cùng mã trên DEV. Chỉ JP mới chốt được đó có đúng ý định nghiệp vụ hay không.</p></div></div></div>
+<aside>Mình đang nói về phạm vi của một cá nhân trong dự án mình làm. Có đội outsource được giao cả hệ thống. Với mình, được đọc source chưa có nghĩa có thể tạo môi trường hoặc thay pipeline. Và kể cả khi có đủ quyền kỹ thuật, mình vẫn thiếu những trao đổi nghiệp vụ chưa được chia sẻ. Cho model thêm token cũng không tự sinh ra thông tin hay thẩm quyền đó.</aside>
+</section>
+<section class="blue middle" data-source="">
+<h2 class="hero">Mình chọn xây phần<br>mà một dev làm chủ được.</h2>
+<div class="body"><div class="cols bottom"><div><h3>Thiết kế harness</h3><p>Cho agent đúng dữ liệu, công cụ và điểm dừng của một công việc.</p></div><div data-at="1"><h3>Viết eval nhỏ</h3><p>Giữ ca từng làm sai. Mỗi lần sửa, chạy lại để biết kết quả có tốt hơn.</p></div><div data-at="1"><h3>Tích lũy công cụ</h3><p>Việc gì phải hướng dẫn lần thứ hai thì cân nhắc đóng gói để dùng lại.</p></div></div></div>
+<aside>Mình không quyết định được lịch release của khách, nhưng mình quyết định bằng chứng nào sẽ đưa cho họ trước lúc release. Mình bắt đầu từ phần việc đó. Chỉ cần một đầu vào đủ rõ, một hành động có thể lặp lại và một cách xác minh. Đây là ba thứ mình muốn team mang về.</aside>
+</section>
+<section class="dark" data-source="Sơ đồ thiết kế · Điểm dừng phải được thực thi bởi công cụ hoặc mã điều khiển">
+<h2 class="">Harness là phần bao quanh model</h2>
+<div class="body"><div class="loopmap"><article><h3>Model</h3><p>Đề xuất thao tác</p></article><i>→</i><article class="key"><h3>Harness</h3><p>Kiểm điều kiện và quyền</p></article><i>→</i><article><h3>Công cụ</h3><p>Chạy và trả kết quả</p></article><div class="loop"><span>Đưa quan sát mới vào ngữ cảnh của model</span></div></div>
+<div class="swap" data-switch="1"><div data-old><p><em>Ví dụ · Mở Step 2</em> · Khi đã có quyền tạo nháp DEV, script điền hồ sơ thử. Trình duyệt trả tiêu đề màn hình và plan đang chọn.</p></div>
+<div data-new><p><em>Đến điểm dừng</em> · Đã thấy đúng Step 2 và plan A1. Harness bàn giao tab cho Dev. Nếu sai plan, trả lại lý do, dừng trước nút gửi.</p></div></div></div>
+<aside>Ý tưởng là model đề xuất bước tiếp, môi trường kiểm tra lệnh, công cụ thực hiện rồi trả quan sát. Mình đặt các giới hạn cần chắc chắn trong script và quyền công cụ. Nếu viết mỗi câu “đừng submit” mà vẫn để script tự submit ở cuối thì không giải quyết được vấn đề. Tới đúng màn cũng cần kiểm đúng sản phẩm và plan.</aside>
+</section>
+<section class="" data-source="Tình huống minh họa · Cùng dữ liệu và tiêu chí khi so các phiên bản">
+<h2 class="">Một eval nhỏ bắt đầu từ một lỗi cũ</h2>
+<div class="body"><blockquote class="task">“JP đã gửi mã A12. Vậy là xong rồi.”</blockquote><div class="cols">
+<div><h3>Giữ đầu vào</h3><p>Tin đầu hỏi cả mã và URL. Tin sau chỉ xác nhận mã.</p></div>
+<div data-at="1"><h3>Chốt cách chấm</h3><p>Đạt nếu ghi đúng mã, giữ URL đang chờ và gắn cả hai vào đúng việc.</p></div>
+<div data-at="2"><h3>Chạy lại sau khi sửa</h3><p>Thử thêm ca ngược lại, JP chỉ gửi URL. Kiểm xem agent còn đóng nhầm cả việc không.</p></div></div></div>
+<aside>Eval nhỏ nhất có thể là một đầu vào lưu lại, câu trả lời kỳ vọng và tiêu chí chấm. Trong một thử nghiệm nhỏ của mình, gom lượt đã giảm lượng token nhưng số ca trả lời đủ hai ý lại giảm. Vì vậy mình so quyết định đúng trước, sau đó mới đo token và thời gian. Đừng cho model xem đáp án lúc chạy.</aside>
+</section>
+<section class="" data-source="Tình huống minh họa · Bốn nguồn cho cùng một việc">
+<h2 class="">Vậy mỗi ngày chúng ta làm những gì?</h2>
+<div class="body"><div class="streams">
+<div class="stream"><b>Slack · JP</b><p>“Mình đã chốt phương án. Nhờ team kiểm tra thêm hai cách thanh toán.”</p></div>
+<div class="stream"><b>Mattermost</b><p>“Ai theo phần này? Khi nào cần gửi kết quả?”</p></div>
+<div class="stream"><b>Backlog</b><p>Ticket vẫn ghi <em>chờ xác nhận</em>. Phạm vi kiểm thử chưa được cập nhật.</p></div>
+<div class="stream"><b>GitHub</b><p>Dev đã mở PR. Có kết quả CI, còn thiếu bước chạy trên DEV.</p></div></div>
+<p class="callout" data-at="1">Trước khi code, mình đã phải gom tin, lập task, xác định ưu tiên và kiểm tra tiến độ.</p></div>
+<aside>Mình từng nghĩ công cụ đầu tiên cần xây phải liên quan đến code. Nhưng mỗi sáng, một việc có thể xuất hiện ở bốn nơi, mỗi nơi nắm một phần. Mình phải nhận ra tin nào là yêu cầu mới, tin nào chỉ là đề xuất, việc nào đã có người nhận và mốc nào vừa đổi. Đây là ví dụ dựng lại từ một yêu cầu thanh toán, không phải trích dẫn nguyên văn.</aside>
+</section>
+<section class="" data-source="Mục tiêu thiết kế · Daily cá nhân">
+<h2 class="">Mình muốn mở một nơi vào mỗi sáng</h2>
+<div class="body"><div class="diagramline">
+<div class="node"><h3>Trong ngày</h3><p>Tin nhắn, ticket, PR và phản hồi mới</p></div>
+<div class="hub">08:05 · Daily<p>Chạy theo lịch mỗi sáng làm việc</p></div>
+<div class="node"><h3>Đầu ngày</h3><p>Một bảng để quyết định làm việc gì trước</p></div></div>
+<div class="cols" data-at="1">
+<div><h3>Việc mới</h3><p>Yêu cầu nào vừa tới, kể cả khi chưa có ticket?</p></div>
+<div><h3>Tiến độ</h3><p>Việc nào đã xử lý? Phần nào còn thiếu bằng chứng?</p></div>
+<div><h3>Bước tiếp theo</h3><p>Mình cần làm gì, ai đang chờ ai, hạn nào sắp tới?</p></div></div></div>
+<aside>Đây là nhu cầu quản lý công việc tập trung của cá nhân. Mình muốn có một lần chạy theo lịch thay cho việc tự tổng hợp mỗi sáng. Bảng phải có cả việc cũ còn mở và link truy lại quyết định. Vậy ngày hôm sau, AI lấy đâu ra trạng thái của ngày hôm nay?</aside>
+</section>
+<section class="dark" data-source="Thiết kế ban đầu · Minh họa luồng dữ liệu">
+<h2 class="">Ý tưởng đầu tiên của mình là lưu hết vào DB</h2>
+<div class="body"><div class="diagramline">
+<div class="node"><h3>Nhiều nguồn</h3><p>Chat, Backlog, Git và lịch sử công việc</p></div>
+<div class="hub">DB local<p>Lưu sự kiện và trạng thái từng việc</p></div>
+<div class="node"><h3>AI tổng hợp</h3><p>Đọc lịch sử, nối sự kiện, suy ra việc còn mở</p></div></div>
+<div class="loop"><span>Ngày sau đọc lại kết quả ngày trước</span></div>
+<p class="callout" data-at="1">Nếu hôm nay AI hiểu nhầm “đã trả lời” là “đã xử lý”, ngày mai nó sẽ dựa vào đâu để sửa?</p></div>
+<aside>Đây là ý tưởng mình từng theo đuổi. Gom sự kiện vào SQLite ở máy mình, rồi mong AI tự dựng lại toàn bộ tiến độ. Mình có thử lưu và đánh giá trên dữ liệu cục bộ. Sơ đồ mô tả hướng thiết kế ban đầu. Khi dữ liệu tăng, mình phải trả lời hai câu hỏi: mỗi sáng đưa bao nhiêu vào model, và bản ghi nào đáng tin nếu trạng thái lưu ở máy khác với điều team vừa chốt?</aside>
+</section>
+<section class="" data-source="Thử nghiệm nhỏ · Cùng tám tình huống, thay đổi cả prompt và cách gom lượt">
+<h2 class="">Đọc hết thì tốn. Tóm tắt thì có thể mất ý.</h2>
+<div class="body"><div class="split">
+<div class="stack rule"><h3>Đọc lại toàn bộ</h3><p>Hôm nay chỉ thêm một phản hồi, nhưng model lại phải đọc lịch sử cũ để hiểu câu đó đang trả lời cho việc nào.</p></div>
+<div class="stack rule"><h3>Chỉ giữ bản tóm tắt</h3><p>“JP đồng ý” có thể chỉ là đồng ý trên DEV. Mất điều kiện này, AI dễ báo nhầm là STG đã được duyệt.</p></div></div>
+<div class="swap rule" data-switch="1"><p class="callout" data-old>Mình đã thử gom lượt và rút gọn đầu vào. Theo bạn, có nên dùng bản mới?</p>
+<p class="callout" data-new>Trong 8 ca thử, token giảm gần 59% nhưng số ca trả lời đủ ý giảm từ <em>5 xuống 2</em>. Nếu mỗi lần đều phải suy lại trạng thái, mình đang bỏ phí những gì team đã xác nhận.</p></div></div>
+<aside>Cùng tám ca và cách chấm, tổng token từ 100.672 còn 41.497. Prompt, cách gom lượt và cách trích cũng thay đổi. Mình không quy nguyên nhân cho SQLite hay một thay đổi đơn lẻ. Bài học là nếu chỉ đo token, mình có thể chọn nhầm. Đến đây mình tự hỏi vì sao lại duy trì một nơi quản lý task nữa khi team đã có Backlog.</aside>
+</section>
+<section class="" data-source="Quy trình phối hợp · Lịch sáng đọc Backlog, quyền cập nhật thuộc người dùng">
+<h2 class="">Vì sao mình chọn Backlog làm nguồn chung?</h2>
+<div class="body"><div class="storyline">
+<article><h3>AI tìm chênh lệch</h3><p>Đọc thay đổi mới, đối chiếu ticket cha, ticket con và thread gốc. Soạn phần còn thiếu kèm nguồn.</p></article>
+<article data-at="1"><h3><em>Dev xác nhận</em></h3><p>Chốt phạm vi, người giữ bước tiếp và hạn. Cập nhật ticket hoặc duyệt nội dung để AI ghi khi được phép.</p></article>
+<article data-at="1"><h3>Daily đọc lại</h3><p>Dùng Backlog làm mốc cho sáng sau. Nếu JP có tin mới hơn, nêu rõ phần ticket cần cập nhật.</p></article></div>
+<div class="loop" data-at="1"><span>Phản hồi mới → đối chiếu lại với quyết định đã ghi</span></div>
+<p class="note">Backlog giữ quyết định chung. Máy cá nhân giữ mốc đã đọc và bản tin. Thread gốc giữ bằng chứng.</p></div>
+<aside>Mình vẫn muốn tự động hóa thao tác đồng bộ. Hãy cho AI tìm đúng thread, lập nháp và đính kèm link, để mình chỉ cần kiểm tra phần cần quyết định. Với nội dung chưa rõ, mình hỏi lại JP. Lịch sáng chỉ đọc Backlog. Khi người có quyền đã xác nhận và cập nhật, cả team và AI cùng đọc được quyết định đó. Không cần nuôi thêm một bản trạng thái cá nhân cạnh ticket.</aside>
+</section>
+<section class="" data-source="Demo Daily · Dữ liệu giả lập · Bấm tiếp để xem đề xuất đồng bộ">
+<h2 class="">Daily lúc 08:05 · Mình cần làm gì?</h2>
+<div class="body"><div class="shortcut"><span>Thread gốc</span><i>→</i><span>Ticket cha và con</span><i>→</i><span>Phản hồi mới nhất</span><i>→</i><span>Một hàng công việc</span></div>
+<div class="swap" data-switch="1">
+<p class="big" data-old>Hôm qua · Ticket ghi chờ mã và URL.</p><p class="big" data-new>Sáng nay · JP đã gửi mã <em>A12</em>.</p>
+<table class="daily" style="margin-top:24px"><tr><th>Việc</th><th>Đã có</th><th>Cần làm tiếp</th></tr>
+<tr><td>Đổi tên gói bảo hiểm</td><td>Ticket FE và cấu hình<div data-new><b>JP xác nhận mã A12</b></div></td><td><div data-old>JP gửi mã và URL mới.</div><div data-new><em>JP còn cần gửi URL.</em></div>Dev rà cấu hình trước 10/01.</td></tr>
+<tr><td>Chưa có ticket</td><td>Yêu cầu riêng từ JP</td><td>Dev kiểm tra nhãn trên biên nhận.</td></tr></table></div><p data-at="2" class="daily-draft"><em>Nháp cập nhật Backlog</em> · Mã A12 đã chốt. URL còn chờ JP. Dev xác nhận trước khi ghi.</p></div>
+<aside>Lúc đầu, Daily từng tách điểm chờ ra một nhóm khác. Đọc được từng tin nhưng vẫn dễ mất bức tranh công việc. Cách mình sửa là giữ quan hệ cha con bằng code và nhờ AI diễn giải phản hồi theo từng ý. Nhấn tiếp để xem URL vẫn nằm trong hàng cũ. Tin khác chưa có ticket vẫn hiện riêng. Đây là ca eval lúc nãy. Dev có thể duyệt đề xuất ghi “Mã A12 đã chốt, URL còn chờ” kèm link gốc. Bấm tiếp để hiện nháp cho Dev duyệt. Tới đây mình đã biết phải làm gì. Bây giờ chuyển sang chuyện làm như thế nào ở Fiji.</aside>
+</section>
+<section class="" data-source="Katayanagi 2027 · 5 nhóm trường và campus × 40 đường chọn · 80 preset">
+<h2 class="">Fiji · Làm sao kiểm 200 đường chọn plan?</h2>
+<div class="body"><div class="split matrixwrap"><div><div id="matrix" aria-label="Dòng 19 đến 218"></div><small>Cam · dòng đang chọn　 Xanh · cùng preset</small></div><div class="stack"><small id="selected"></small><h3 id="preset"></h3><p id="related"></p><button id="another"></button></div></div>
+<p class="rule">Script đọc từng dòng từ sheet. Dòng 19 và 59 là hai campus khác nhau nhưng cùng dẫn đến một preset. Thử chọn một ô để xem các dòng liên quan.</p></div>
+<aside>Chọn dòng 19 và 59 trên ma trận. Với cùng điều kiện tuổi, du học sinh và kỳ hạn một năm, Kamata và Hachioji cùng đi tới planE1-1. 200 là số tổ hợp trả lời. Trong 80 preset, 40 được dùng hai lần và 40 được dùng ba lần. Đây là bảng ánh xạ đã có, không chạy lại UI. Bây giờ hãy xem cách kiểm từng dòng.</aside>
+</section>
+<section class="" data-source="Kết quả thật · Mapping 200/200. Mẫu UI 16/11 gồm 25 dòng desktop và 6 dòng mobile. Lỗi dòng 59 là giả lập.">
+<h2 class="">Đếm đủ plan có phát hiện được lỗi không?</h2>
+<div class="body"><div class="cols"><div><h3>Đọc kỳ vọng</h3><p>Từ workbook lấy đáp án và mã dự kiến cho từng dòng.</p></div><div><h3>Chạy bộ lọc</h3><p>Script thử bộ đáp án trên điều kiện trong cấu hình sản phẩm.</p></div><div><h3>So kết quả</h3><p>Phải có đúng một preset và mã phải khớp với kỳ vọng.</p></div></div>
+<div class="swap rule" data-switch="1"><div data-old><p class="big">Dòng 19 và 59 đều khớp <em>planE1-1</em>.</p><p>Giả sử cấu hình bị mất điều kiện cho campus ở dòng 59…</p></div>
+<div data-new><p class="big">Vẫn đủ 80 preset. <em>Dòng 59 trượt.</em></p><p>Script chỉ ra dòng cần tái hiện. Kết quả thật đã kiểm đủ ánh xạ 200 dòng, còn UI mới chạy mẫu.</p></div></div></div>
+<aside>Ở đây cho xem lỗi giả lập, không phải sự cố thật của dòng 59. Kỳ vọng phải độc lập với đầu ra của hệ thống. Kết quả đã có là kiểm ánh xạ đủ 200 dòng. Báo cáo mẫu UI đi qua 25 dòng desktop và 6 dòng mobile. Kiểm giá còn cần biểu phí đúng kỳ. Nếu agent trả lời đã test xong thì mình hỏi ngay xong ở tầng nào.</aside>
+</section>
+<section class="dark" data-source="Demo mô phỏng · Có kết quả DEV tới Step 2. Chạy thật tạo nháp.">
+<h2 class="">Fiji · Từ một prompt đến đúng bước cần test</h2>
+<div class="body"><div class="demo-area">
+<div class="stack"><p class="subtext">Mỗi lần sửa Step 2, mình lại phải đi qua các bước trước.</p>
+<blockquote class="task">“Mở Nisho A1 trên DEV 2027. Dùng hồ sơ thử, tạo một nháp rồi giữ tab ở Step 2.”</blockquote></div>
+<div class="trace">
+<div><h3>Skill chọn kịch bản</h3><p>Đúng product, năm và plan A1.</p></div>
+<div data-at="1"><h3>Script đi qua các màn trước</h3><p>Chọn plan, điền hồ sơ thử và tạo nháp theo quyền đã cấp.</p></div>
+<div data-at="2"><h3>お申込内容確認 · Step 2</h3><p>Đã thấy plan A1. Dev tiếp quản màn xác nhận trước nút 申し込む.</p></div></div></div></div>
+<aside>Phần mình muốn tự động hóa là đường tới trạng thái cần debug. Mình diễn đạt đích một lần, còn kịch bản xử lý các bước lặp và kiểm điểm đến. Nếu chọn nhầm plan, script cần báo lại thay vì đi tiếp. Lượt Nisho DEV đã có kết quả Step 2. Slide chỉ diễn lại, không chứng minh đã thanh toán hay gửi đơn.</aside>
+</section>
+<section class="" data-source="Demo mô phỏng · Dựa trên lần đối chiếu Greentea DEV ngày 03/12/2026">
+<h2 class="">Fiji · Mình làm BE, chưa quen UI Greentea</h2>
+<div class="body"><div class="demo-area">
+<div class="stack"><p class="subtext">Mình biết tên field trong cấu hình. Mất thời gian nhất là tìm nó trên giao diện.</p>
+<blockquote class="task">“Mở Greentea DEV, Katayanagi 2027. Tìm age1, so mô tả tuổi với ô F17 của sheet 03 rồi dừng tại đó.”</blockquote></div>
+<div class="trace">
+<div><h3>Tra bản đồ điều hướng</h3><p>Kiểm product và kỳ, mở 被保険対象 → 基本情報.</p></div>
+<div data-at="1"><h3>Đến đúng field age1</h3><p>Đọc mô tả hiện tại, đối chiếu sheet và file import. Dừng trước 保存.</p></div>
+<div data-at="2"><h3>UI đã đúng, file import còn cũ</h3><p>Mình biết cần rà lại file trước lần nhập tiếp theo.</p></div></div></div></div>
+<aside>Từ phía backend, mình quen tên field và dữ liệu nhưng có thể không biết nút sửa nằm ở đâu. Mình lưu đường đi cùng dấu hiệu xác nhận, nhờ agent mở đúng chỗ, kiểm tra và bàn giao tab. Lần đối chiếu này giúp tránh sửa một field vốn đã đúng và nhận ra nguy cơ ghi đè từ file cũ. Cùng cách làm đó có thể dùng cho những màn quản trị khác.</aside>
+</section>
+<section class="blue middle" data-source="Thảo luận · Mỗi người chọn một việc trong dự án mình">
+<h2 class="hero">Còn chúng ta đang làm gì?</h2>
+<div class="body"><p class="big">Mình bắt đầu từ những việc ngày mai vẫn phải làm lại.</p>
+<div class="cols" data-at="1"><div><h3>Một harness</h3><p>Cho agent đúng nguồn và một việc có điểm dừng rõ ràng.</p></div><div><h3>Một eval nhỏ</h3><p>Giữ lại một lần trả lời sai để biết lần sau có khá hơn.</p></div><div><h3>Một công cụ dùng lại</h3><p>Chọn bước đang tốn công nhất của mình hoặc của team.</p></div></div></div>
+<aside>Nếu chỉ nhớ một điều, hãy nhớ câu hỏi này. Mình có thể chưa nối được cả Software Factory của khách hàng, nhưng mình có thể thay đổi cách một việc được thực hiện vào sáng mai. Với mình, đó là cập nhật đúng Backlog, kiểm đủ đường chọn plan và tới đúng màn. Còn bạn muốn bắt đầu từ việc nào?</aside>
+</section>
+<script>
+const presets = [
+  "planE1-1", "planE1-2", "planE1-3", "planE1-4", "planE2-1", "planE2-2", "planE2-3", "planE2-4", "planB1-1", "planB1-2", "planB1-3", "planB1-4", "planB2-1", "planB2-2", "planB2-3", "planB2-4", "planB3-1", "planB3-2", "planB3-3", "planB3-4",
+  "planA1-1", "planA1-2", "planA1-3", "planA1-4", "planA2-1", "planA2-2", "planA2-3", "planA2-4", "planA3-1", "planA3-2", "planA3-3", "planA3-4", "planB3-1-schoolYear4", "planB3-2-schoolYear4", "planB3-3-schoolYear4", "planB3-4-schoolYear4", "planA3-1-schoolYear4", "planA3-2-schoolYear4", "planA3-3-schoolYear4", "planA3-4-schoolYear4",
+  "planE1-1", "planE1-2", "planE1-3", "planE1-4", "planE2-1", "planE2-2", "planE2-3", "planE2-4", "planB1-1", "planB1-2", "planB1-3", "planB1-4", "planB2-1", "planB2-2", "planB2-3", "planB2-4", "planB3-1", "planB3-2", "planB3-3", "planB3-4",
+  "planA1-1", "planA1-2", "planA1-3", "planA1-4", "planA2-1", "planA2-2", "planA2-3", "planA2-4", "planA3-1", "planA3-2", "planA3-3", "planA3-4", "planB3-1-schoolYear4", "planB3-2-schoolYear4", "planB3-3-schoolYear4", "planB3-4-schoolYear4", "planA3-1-schoolYear4", "planA3-2-schoolYear4", "planA3-3-schoolYear4", "planA3-4-schoolYear4",
+  "planF1-1", "planF1-2", "planF1-3", "planF1-4", "planF2-1", "planF2-2", "planF2-3", "planF2-4", "planD1-1", "planD1-2", "planD1-3", "planD1-4", "planD2-1", "planD2-2", "planD2-3", "planD2-4", "planD3-1", "planD3-2", "planD3-3", "planD3-4",
+  "planC1-1", "planC1-2", "planC1-3", "planC1-4", "planC2-1", "planC2-2", "planC2-3", "planC2-4", "planC3-1", "planC3-2", "planC3-3", "planC3-4", "planD3-1-schoolYear8", "planD3-2-schoolYear8", "planD3-3-schoolYear8", "planD3-4-schoolYear8", "planC3-1-schoolYear8", "planC3-2-schoolYear8", "planC3-3-schoolYear8", "planC3-4-schoolYear8",
+  "planF1-1", "planF1-2", "planF1-3", "planF1-4", "planF2-1", "planF2-2", "planF2-3", "planF2-4", "planD1-1", "planD1-2", "planD1-3", "planD1-4", "planD2-1", "planD2-2", "planD2-3", "planD2-4", "planD3-1", "planD3-2", "planD3-3", "planD3-4",
+  "planC1-1", "planC1-2", "planC1-3", "planC1-4", "planC2-1", "planC2-2", "planC2-3", "planC2-4", "planC3-1", "planC3-2", "planC3-3", "planC3-4", "planD3-1-schoolYear8", "planD3-2-schoolYear8", "planD3-3-schoolYear8", "planD3-4-schoolYear8", "planC3-1-schoolYear8", "planC3-2-schoolYear8", "planC3-3-schoolYear8", "planC3-4-schoolYear8",
+  "planF1-1", "planF1-2", "planF1-3", "planF1-4", "planF2-1", "planF2-2", "planF2-3", "planF2-4", "planD1-1", "planD1-2", "planD1-3", "planD1-4", "planD2-1", "planD2-2", "planD2-3", "planD2-4", "planD3-1", "planD3-2", "planD3-3", "planD3-4",
+  "planC1-1", "planC1-2", "planC1-3", "planC1-4", "planC2-1", "planC2-2", "planC2-3", "planC2-4", "planC3-1", "planC3-2", "planC3-3", "planC3-4", "planD3-1-schoolYear8", "planD3-2-schoolYear8", "planD3-3-schoolYear8", "planD3-4-schoolYear8", "planC3-1-schoolYear8", "planC3-2-schoolYear8", "planC3-3-schoolYear8", "planC3-4-schoolYear8"
+]
+
+const select = selector => document.querySelector(selector)
+const slides = Array.from(document.querySelectorAll("section"))
+const chapters = [[1,'Software Factory'],[4,'Có phù hợp?'],[7,'Harness và eval'],[10,'Daily'],[16,'Fiji'],[20,'Thảo luận']]
+const overlay = select('#overlay')
+let index = 0
+let step = 0
+const titles = slides.map(s => s.querySelector('h1,h2').innerHTML.replace(/<br>/g,' ').replace(/<[^>]+>/g,''))
+const steps = slides.map(s => Math.max(0,...Array.from(s.querySelectorAll('[data-at],[data-switch]'),n=>Number(n.dataset.at || n.dataset.switch))))
+function resize(){
+  document.documentElement.style.setProperty('--zoom',Math.min(innerWidth/1440,innerHeight/810))
+}
+const stages = [
+  ['Prompt','Mình nói mục tiêu. Agent vẫn chưa biết phải mở sản phẩm nào.'],
+  ['Context','Có sản phẩm, kỳ, môi trường và plan, agent mới chọn được đúng kịch bản.'],
+  ['Harness','Script điền dữ liệu, kiểm tra màn xác nhận và dừng trước khi gửi.'],
+  ['Workflow','Dev nhận tab để review. Kết quả của agent trở thành đầu vào cho người tiếp theo.'],
+  ['Factory','Nhiều nhóm có thể dùng chung môi trường, phân quyền, cách kiểm tra và phản hồi.']
+]
+const layerSlide = slides.findIndex(s=>s.querySelector('#layers'))
+steps[layerSlide] = stages.length - 1
+function focusLayer(stage){
+  const [name,caption] = stages[stage]
+  select('#layer-caption').textContent = caption
+  document.querySelectorAll('.nest').forEach(el=>{
+    el.classList.toggle('focus',el.querySelector('b').textContent===name)
+  })
+}
+function chapterAt(i){
+  return chapters.filter(([page])=>page<=i+1).length-1
+}
+slides.forEach((s,i)=>s.dataset.print=chapters[chapterAt(i)][1]+'   /   '+(i+1)+' · '+slides.length)
+for(const [page,name] of chapters){
+  const button=document.createElement('button')
+  button.textContent=name
+  button.onclick=()=>show(page-1)
+  select('nav').append(button)
+}
+function show(page,fragment=0){
+  overlay.hidden=true
+  index=Math.max(0,Math.min(page,slides.length-1))
+  step=Math.min(steps[index],Math.max(0,fragment))
+  const slide=slides[index]
+  if(index===layerSlide)focusLayer(step)
+  slides.forEach((s,i)=>s.classList.toggle('active',i===index))
+  select('main').classList.toggle('dark',slide.classList.contains('dark'))
+  select('main').classList.toggle('blue',slide.classList.contains('blue'))
+  slide.querySelectorAll('[data-at]').forEach(el=>el.classList.toggle('wait',Number(el.dataset.at)>step))
+  slide.querySelectorAll('[data-switch]').forEach(el=>el.classList.toggle('changed',Number(el.dataset.switch)<=step))
+  Array.from(select("nav").children).forEach((el,i)=>el.setAttribute('aria-current',String(i===chapterAt(index))))
+  select('#counter').textContent=String(index+1).padStart(2,'0')+' / '+slides.length
+  select('#progress').style.width=(index+1)/slides.length*100+'%'
+  select('#dots').replaceChildren()
+  if(steps[index])for(let i=0;i<=steps[index];i++){
+    const dot=document.createElement('i')
+    dot.classList.toggle('on',i<=step)
+    select('#dots').append(dot)
+  }
+  const source=select('#source')
+  source.textContent=slide.dataset.source
+  if(index===1 || index===2){
+    const a=document.createElement('a')
+    a.href=index===1?'https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents':'https://software-factory.qphong.dev/#/1'
+    a.target='_blank'
+    a.rel='noopener'
+    a.textContent=source.textContent+' ↗'
+    source.replaceChildren(a)
+  }
+  if(!index)source.textContent+='　·　← → mở từng ý　 M mục lục　 F toàn màn hình'
+  history.replaceState(null,'','#/'+(index+1)+(step?'/'+step:''))
+}
+function move(direction){
+  if(!overlay.hidden)return
+  if(direction>0){
+    if(step<steps[index])show(index,step+1)
+    else if(index<slides.length-1)show(index+1)
+  }else if(step>0)show(index,step-1)
+  else if(index>0)show(index-1,steps[index-1])
+}
+function loadHash(){
+  const m=location.hash.match(/^#\/(\d+)(?:\/(\d+))?$/)
+  show(m?Number(m[1])-1:0,Number(m?.[2]||0))
+}
+function panel(mode){
+  if(!overlay.hidden&&overlay.dataset.mode===mode){overlay.hidden=true;return}
+  overlay.replaceChildren()
+  overlay.dataset.mode=mode
+  overlay.hidden=false
+  const heading=document.createElement('h3')
+  heading.textContent=mode==='menu'?'Mục lục':titles[index]
+  overlay.append(heading)
+  if(mode==='menu'){
+    const list=document.createElement('div')
+    list.className='list'
+    titles.forEach((title,i)=>{
+      const button=document.createElement('button')
+      button.textContent=String(i+1).padStart(2,'0')+'　'+title
+      button.onclick=()=>show(i)
+      list.append(button)
+    })
+    overlay.append(list)
+  }else{
+    const notes=document.createElement('p')
+    notes.textContent=slides[index].querySelector('aside').textContent
+    overlay.append(notes)
+  }
+  const close=document.createElement('button')
+  close.textContent='Đóng · Esc'
+  close.onclick=()=>{overlay.hidden=true}
+  overlay.append(close)
+}
+const cells = presets.map((preset, i) => {
+  const cell = document.createElement('button')
+  cell.title = 'Dòng ' + (i + 19) + ' · ' + preset
+  cell.setAttribute('aria-label', cell.title)
+  cell.onclick = () => highlight(i)
+  select('#matrix').append(cell)
+  return cell
+})
+function highlight(index) {
+  const rows = []
+  cells.forEach((cell, i) => {
+    const same = presets[i] === presets[index]
+    if (same) rows.push(i + 19)
+    cell.classList.toggle('related', same)
+    cell.classList.toggle('chosen', i === index)
+    cell.setAttribute('aria-pressed', String(i === index))
+  })
+  select('#selected').textContent = 'DÒNG ' + (index + 19) + '  /  SHEET 03'
+  select('#preset').textContent = presets[index]
+  select('#related').textContent = 'Các dòng cùng preset · ' + rows.join(', ')
+  const triple = rows.length === 3
+  select('#another').textContent = triple ? 'Trở về dòng 19' : 'Xem nhóm ba dòng'
+  select('#another').onclick = () => highlight(triple ? 0 : presets.findIndex(p => presets.filter(v => v === p).length === 3))
+}
+highlight(0)
+
+select('#back').onclick=()=>move(-1)
+select('#next').onclick=()=>move(1)
+select('#menu').onclick=()=>panel('menu')
+select('#notes').onclick=()=>panel('notes')
+select('#fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+window.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return
+  const k=e.key.toLowerCase()
+  if(k==='escape'){overlay.hidden=true;return}
+  if(k==='n')return panel('notes')
+  if(k==='m')return panel('menu')
+  if(k==='f')return select('#fullscreen').click()
+  if(!overlay.hidden)return
+  if(k==='home')return show(0)
+  if(k==='end')return show(slides.length-1)
+  if(['arrowright',' ','pagedown'].includes(k)){e.preventDefault();move(1)}
+  if(['arrowleft','pageup'].includes(k)){e.preventDefault();move(-1)}
+})
+let startX
+window.addEventListener('touchstart',e=>{startX=e.touches[0].clientX})
+window.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-startX
+  if(Math.abs(dx)>65)move(dx<0?1:-1)
+})
+window.addEventListener('resize',resize)
+window.addEventListener('hashchange',loadHash)
+window.addEventListener('beforeprint',()=>{focusLayer(2);select('main').classList.remove('blue','dark')})
+window.addEventListener('afterprint',()=>show(index,step))
+resize()
+loadHash()
+</script></body></html>
