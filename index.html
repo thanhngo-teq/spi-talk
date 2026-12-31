@@ -19,6 +19,12 @@ button{cursor:pointer;background:none;border:0;padding:0}
 button:hover,a:hover{color:var(--ink)}
 button:focus-visible,a:focus-visible{outline:3px solid #f36d34;outline-offset:4px}
 header button{font-size:20px;letter-spacing:-.02em}
+#fullscreen{min-width:44px;min-height:44px}
+.presentation header>:not(#fullscreen),.presentation #source,.presentation #dots{visibility:hidden}
+.presentation #back{margin-left:auto}
+#fullscreen-status{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10;max-width:calc(100vw - 24px);background:#242424;color:white;border-radius:6px;padding:8px 12px;text-align:center;font-size:14px}
+#fullscreen-status:empty{display:none}
+@media print{#fullscreen-status{display:none}}
 header .brand{font-weight:700;letter-spacing:-.04em;font-size:21px}
 nav{display:flex;gap:38px;margin:auto;height:100%}
 nav button{color:var(--muted);position:relative}
@@ -173,7 +179,7 @@ aside{display:none}
 @media print{.swap [data-new]{display:block!important}}
 </style></head><body>
 <main>
-<header><button class="brand" id="menu" title="Mục lục · M">DEV / FIJI</button><nav aria-label="Chương"></nav><button id="notes">Ghi chú</button><button id="fullscreen" aria-label="Toàn màn hình">⛶</button></header>
+<header><button class="brand" id="menu" title="Mục lục · M">DEV / FIJI</button><nav aria-label="Chương"></nav><button id="notes">Ghi chú</button><button id="fullscreen" title="Toàn màn hình · F" aria-label="Toàn màn hình" aria-pressed="false">⛶</button></header>
 <div id="progress"></div>
 <footer><div id="source"></div><div id="dots"></div><button id="back" aria-label="Trở lại">←</button><span id="counter"></span><button id="next" aria-label="Tiếp theo">→</button></footer>
 <div id="overlay" hidden></div>
@@ -350,6 +356,7 @@ aside{display:none}
 <div class="cols" data-at="1"><div><h3>Một harness</h3><p>Cho agent đúng nguồn và một việc có điểm dừng rõ ràng.</p></div><div><h3>Một eval nhỏ</h3><p>Giữ lại một lần trả lời sai để biết lần sau có khá hơn.</p></div><div><h3>Một công cụ dùng lại</h3><p>Chọn bước đang tốn công nhất của mình hoặc của team.</p></div></div></div>
 <aside>Nếu chỉ nhớ một điều, hãy nhớ câu hỏi này. Mình có thể chưa nối được cả Software Factory của khách hàng, nhưng mình có thể thay đổi cách một việc được thực hiện vào sáng mai. Với mình, đó là cập nhật đúng Backlog, kiểm đủ đường chọn plan và tới đúng màn. Còn bạn muốn bắt đầu từ việc nào?</aside>
 </section>
+<p id="fullscreen-status" role="status"></p>
 <script>
 const presets = [
   "planE1-1", "planE1-2", "planE1-3", "planE1-4", "planE2-1", "planE2-2", "planE2-3", "planE2-4", "planB1-1", "planB1-2", "planB1-3", "planB1-4", "planB2-1", "planB2-2", "planB2-3", "planB2-4", "planB3-1", "planB3-2", "planB3-3", "planB3-4",
@@ -504,14 +511,79 @@ select('#back').onclick=()=>move(-1)
 select('#next').onclick=()=>move(1)
 select('#menu').onclick=()=>panel('menu')
 select('#notes').onclick=()=>panel('notes')
-select('#fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+const fullscreenButton = select('#fullscreen')
+const fullscreenStatus = select('#fullscreen-status')
+const presentation = select('main')
+const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement
+
+function syncFullscreen() {
+  const active = Boolean(fullscreenElement() || presentation.classList.contains('presentation'))
+  const label = active ? 'Thoát chế độ trình chiếu' : 'Toàn màn hình'
+  fullscreenButton.setAttribute('aria-pressed', String(active))
+  fullscreenButton.setAttribute('aria-label', label)
+  fullscreenButton.title = label + ' · F'
+  resize()
+}
+
+function exitPresentation() {
+  presentation.classList.remove('presentation')
+  fullscreenStatus.textContent = ''
+  syncFullscreen()
+}
+
+async function toggleFullscreen() {
+  if (presentation.classList.contains('presentation')) {
+    exitPresentation()
+    return
+  }
+  if (fullscreenElement()) {
+    try {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen
+      await exit.call(document)
+    } catch {
+      fullscreenStatus.textContent = 'Nhấn Esc hoặc dùng nút thoát toàn màn hình của trình duyệt.'
+    }
+    return
+  }
+
+  const root = document.documentElement
+  const request = root.requestFullscreen || root.webkitRequestFullscreen
+  if (request) {
+    try {
+      await request.call(root)
+      return
+    } catch {
+      // Embedded views and some browsers can refuse fullscreen.
+    }
+  }
+  presentation.classList.add('presentation')
+  fullscreenStatus.textContent = 'Trình chiếu trong cửa sổ · Nhấn Esc hoặc ⛶ để thoát.'
+  syncFullscreen()
+}
+
+function onFullscreenChange() {
+  fullscreenStatus.textContent = ''
+  syncFullscreen()
+}
+
+fullscreenButton.onclick = toggleFullscreen
+document.addEventListener('fullscreenchange', onFullscreenChange)
+document.addEventListener('webkitfullscreenchange', onFullscreenChange)
 window.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return
   const k=e.key.toLowerCase()
-  if(k==='escape'){overlay.hidden=true;return}
+  if(k==='escape'){
+    if(!overlay.hidden)overlay.hidden=true
+    else if(presentation.classList.contains('presentation'))exitPresentation()
+    return
+  }
   if(k==='n')return panel('notes')
   if(k==='m')return panel('menu')
-  if(k==='f')return select('#fullscreen').click()
+  if(k==='f'){
+    e.preventDefault()
+    if(!e.repeat)void toggleFullscreen()
+    return
+  }
   if(!overlay.hidden)return
   if(k==='home')return show(0)
   if(k==='end')return show(slides.length-1)
